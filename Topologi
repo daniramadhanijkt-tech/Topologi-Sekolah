@@ -1,0 +1,98 @@
+# TOPOLOGI JARINGAN GEDUNG SEKOLAH 3 LANTAI
+# FORMAT: JSON/YAML UNTUK KONVERSI KE .pkt
+
+infrastructure:
+  building:
+    floors: 3
+    name: "Gedung Utama Sekolah"
+
+  edge_layer:
+    isp_1:
+      name: "ISP-1_Utama_Fiber"
+      interface: "GigabitEthernet0/0/0"
+      ip_address: "202.158.3.1/30"
+    isp_2:
+      name: "ISP-2_Backup_Dedicated"
+      interface: "GigabitEthernet0/0/1"
+      ip_address: "103.52.12.1/30"
+    router_edge:
+      model: "Cisco_ISR_4331"
+      features: "Dual-WAN Load Balancing & Failover"
+
+  security_layer:
+    firewall:
+      model: "Cisco_ASA_5506X"
+      inside_interface: "GigabitEthernet1/1"
+      outside_interface: "GigabitEthernet1/2"
+
+  core_layer:
+    core_switch:
+      model: "Cisco_Catalyst_3650"
+      location: "Ruang Server (Lantai 1)"
+      vlans_configured: [10, 20, 30, 40, 50, 60, 100]
+
+  server_room_devices:
+    server_1: { name: "Server_Dapodik_SchoolDB", ip: "10.10.10.10/24", gateway: "10.10.10.1" }
+    server_2: { name: "Server_Web_E-Learning", ip: "10.10.10.11/24", gateway: "10.10.10.1" }
+    server_3: { name: "Server_Active_Directory", ip: "10.10.10.12/24", gateway: "10.10.10.1" }
+
+  distribution_layer:
+    dist_switch_f1: { model: "Cisco_Catalyst_2960", location: "Lantai 1" }
+    dist_switch_f2: { model: "Cisco_Catalyst_2960", location: "Lantai 2" }
+    dist_switch_f3: { model: "Cisco_Catalyst_2960", location: "Lantai 3" }
+
+logical_mapping_by_floor:
+  floor_1:
+    distribution_switch: "Dist_Switch_F1"
+    access_switch: "Acc_Switch_F1"
+    rooms:
+      - room_name: "Ruang Kepala Sekolah"
+        endpoints: [ "PC_Kepsek" ]
+        vlan: 10
+      - room_name: "Ruang Wakil Kepala Sekolah"
+        endpoints: [ "PC_Wakasek" ]
+        vlan: 10
+      - room_name: "Ruang Tata Usaha (TU)"
+        endpoints: [ "PC_TU_1", "PC_TU_2", "PC_TU_3", "PC_TU_4", "PC_TU_5" ]
+        vlan: 10
+      - room_name: "Ruang Server"
+        endpoints: [ "Server_1", "Server_2", "Server_3" ]
+        vlan: 100
+
+  floor_2:
+    distribution_switch: "Dist_Switch_F2"
+    access_switch: "Acc_Switch_F2"
+    rooms:
+      - room_name: "Ruang Guru"
+        endpoints: [ "PC_Guru_1", "PC_Guru_2", "Laptop_Guru_Wireless" ]
+        vlan: 20
+        wireless: "Cisco_AP_Guru"
+
+  floor_3:
+    distribution_switch: "Dist_Switch_F3"
+    access_switches:
+      - name: "Acc_Switch_Lab_A"
+        room_name: "Lab Jurusan A"
+        vlan: 30
+        capacity: "36 Student PCs"
+      - name: "Acc_Switch_Lab_B"
+        room_name: "Lab Jurusan B"
+        vlan: 40
+        capacity: "36 Student PCs"
+      - name: "Acc_Switch_Lab_C"
+        room_name: "Lab Jurusan C"
+        vlan: 50
+        capacity: "36 Student PCs"
+      - name: "Acc_Switch_Lab_D"
+        room_name: "Lab Jurusan D"
+        vlan: 60
+        capacity: "36 Student PCs"
+
+network_address_plan:
+  vlan_10_management: { subnet: "192.168.10.0", mask: "255.255.255.0", gateway: "192.168.10.1" }
+  vlan_20_teachers:   { subnet: "192.168.20.0", mask: "255.255.255.0", gateway: "192.168.20.1" }
+  vlan_30_lab_a:      { subnet: "192.168.30.0", mask: "255.255.255.192", gateway: "192.168.30.1", note: "/26 untuk max 62 host" }
+  vlan_40_lab_b:      { subnet: "192.168.40.0", mask: "255.255.255.192", gateway: "192.168.40.1", note: "/26 untuk max 62 host" }
+  vlan_50_lab_c:      { subnet: "192.168.50.0", mask: "255.255.255.192", gateway: "192.168.50.1", note: "/26 untuk max 62 host" }
+  vlan_60_lab_d:      { subnet: "192.168.60.0", mask: "255.255.255.192", gateway: "192.168.60.1", note: "/26 untuk max 62 host" }
+  vlan_100_servers:   { subnet: "10.10.10.0",   mask: "255.255.255.0", gateway: "10.10.10.1" }
